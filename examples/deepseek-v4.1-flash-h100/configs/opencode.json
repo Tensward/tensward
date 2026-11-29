@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "tensward-local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Tensward H100 Local",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "local"
+      },
+      "models": {
+        "deepseek-v4.1-coding-2bit": {
+          "name": "DeepSeek-V4.1-Flash-1017 Coding 2-Bit (748B on 1x H100)",
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "model": "tensward-local/deepseek-v4.1-coding-2bit"
+}
