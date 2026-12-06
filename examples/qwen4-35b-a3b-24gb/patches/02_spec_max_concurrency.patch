@@ -1,0 +1,26 @@
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -3885,7 +3885,21 @@
+                 const bool use_ckpt_tgt = ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL;
+                 const bool use_ckpt_dft = ctx_dft_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL;
+ 
+-                const int n_draft_max = slot.get_n_draft_max();
++                static const int tw_spec_max_conc = []() {
++                    const char * e = getenv("LLAMA_SPEC_MAX_CONCURRENCY");
++                    return (e && atoi(e) > 0) ? atoi(e) : 0;
++                }();
++                int tw_active_slots = 0;
++                if (tw_spec_max_conc > 0) {
++                    for (const auto & s : slots) {
++                        if (s.is_processing()) {
++                            tw_active_slots++;
++                        }
++                    }
++                }
++                const int n_draft_max = (tw_spec_max_conc > 0 && tw_active_slots > tw_spec_max_conc && slot.spec_draft.empty())
++                    ? 0
++                    : slot.get_n_draft_max();
+ 
+                 if (n_draft_max > 0) {
+                     GGML_ASSERT(slot.can_speculate());
